@@ -71,9 +71,53 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8; 
         }
+    
+    /* ===== Intro boot animation (3s) ===== */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      animation: intro-out .4s ease 2.6s forwards;
+    }
+    #intro .term {
+      width: min(92vw, 420px); background: #fff; border: 1px solid #E5E7EB;
+      border-radius: 1rem; box-shadow: 0 10px 40px -10px rgba(37,99,235,.25); overflow: hidden;
+      animation: intro-pop .4s ease both;
+    }
+    #intro .bar { display:flex; gap:6px; padding:10px 14px; border-bottom:1px solid #E5E7EB; background:#F8FAFC; }
+    #intro .bar i { width:10px; height:10px; border-radius:50%; background:#CBD5E1; }
+    #intro .body { padding:18px 18px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; color:#0F172A; }
+    #intro .ln { white-space:nowrap; overflow:hidden; width:0; border-right:2px solid transparent; margin-bottom:8px; }
+    #intro .ln b { color:#2563EB; font-weight:600; }
+    #intro .ln em { color:#16A34A; font-style:normal; }
+    #intro .l1 { animation: type 16 .5s steps(16) .1s forwards; --n:16ch; }
+    #intro .l2 { animation: type .7s steps(27) .7s forwards; --n:27ch; }
+    #intro .l3 { animation: type .7s steps(28) 1.5s forwards; --n:28ch; }
+    #intro .hello { font-family: Inter, sans-serif; font-size:22px; font-weight:800; color:#2563EB; opacity:0; padding:4px 18px 14px;
+      animation: intro-fade .3s ease 2.2s forwards; }
+    #intro .prog { height:3px; background:#E5E7EB; }
+    #intro .prog span { display:block; height:100%; width:0; background:#2563EB; animation: prog 2.5s cubic-bezier(.4,0,.2,1) forwards; }
+    @keyframes type { from { width:0 } to { width:var(--n) } }
+    @keyframes prog { to { width:100% } }
+    @keyframes intro-fade { to { opacity:1 } }
+    @keyframes intro-pop { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+    @keyframes intro-out { to { opacity:0; visibility:hidden } }
+    @media (prefers-reduced-motion: reduce) { #intro { display:none } }
     </style>
 </head>
 <body class="bg-background text-text-main font-display min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary">
+<div id="intro" class="tech-bg" aria-hidden="true">
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="ln l1"><b>$</b> boot ajnas.dev</div>
+      <div class="ln l2"><b>&gt;</b> compiling portfolio... <em>ok</em></div>
+      <div class="ln l3"><b>&gt;</b> deploying to browser... <em>ok</em></div>
+    </div>
+    <div class="hello">Hello, World!</div>
+    <div class="prog"><span></span></div>
+  </div>
+</div>
+
 <header class="sticky top-0 z-50 w-full border-b border-border-color bg-background/80 backdrop-blur-md">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex h-20 items-center justify-between">
@@ -651,7 +695,7 @@ new technologies and improving my skills through personal projects and hands-on 
    href="https://wa.me/9188718006" 
    target="_blank" 
    rel="noopener noreferrer">
-    <svg class="w-6 h-6 text-gray-800 dark:text-slate-600 transition-colors duration-300 hover:text-[#25D366]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+    <svg class="w-6 h-6 text-gray-800 dark:text-slate-600 transition-colors duration-300 hover:text-[#25D366]"  xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
   <path fill="currentColor" fill-rule="evenodd" d="M12 4a8 8 0 0 0-6.895 12.06l.569.718-.697 2.359 2.32-.648.379.243A8 8 0 1 0 12 4ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10a9.96 9.96 0 0 1-5.016-1.347l-4.948 1.382 1.426-4.829-.006-.007-.033-.055A9.958 9.958 0 0 1 2 12Z" clip-rule="evenodd"/>
   <path fill="currentColor" d="M16.735 13.492c-.038-.018-1.497-.736-1.756-.83a1.008 1.008 0 0 0-.34-.075c-.196 0-.362.098-.49.291-.146.217-.587.732-.723.886-.018.02-.042.045-.057.045-.013 0-.239-.093-.307-.123-1.564-.68-2.751-2.313-2.914-2.589-.023-.04-.024-.057-.024-.057.005-.021.058-.074.085-.101.08-.079.166-.182.249-.283l.117-.14c.121-.14.175-.25.237-.375l.033-.066a.68.68 0 0 0-.02-.64c-.034-.069-.65-1.555-.715-1.711-.158-.377-.366-.552-.655-.552-.027 0 0 0-.112.005-.137.005-.883.104-1.213.311-.35.22-.94.924-.94 2.16 0 1.112.705 2.162 1.008 2.561l.041.06c1.161 1.695 2.608 2.951 4.074 3.537 1.412.564 2.081.63 2.461.63.16 0 .288-.013.4-.024l.072-.007c.488-.043 1.56-.599 1.804-1.276.192-.534.243-1.117.115-1.329-.088-.144-.239-.216-.43-.308Z"/>
 </svg>
@@ -659,30 +703,31 @@ new technologies and improving my skills through personal projects and hands-on 
 </div>
 </div>
 </div>
-<div class="bg-white rounded-2xl border border-border-light p-8 md:p-10 shadow-lg shadow-blue-100/50" hidden>
+<div class="bg-white rounded-2xl border border-border-light p-8 md:p-10 shadow-lg shadow-blue-100/50" >
 <form class="space-y-6" id="dataForm">
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-6" >
 		<label class="flex flex-col gap-2">
 			<span class="text-sm font-semibold text-text-main">Name</span>
-			<input id="name" class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="Your Name" type="text"/>
+			<input id="name" name="name" required class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="Your Name" type="text"/>
 		</label>
 		<label class="flex flex-col gap-2">
 			<span class="text-sm font-semibold text-text-main">Email</span>
-			<input id="mail" class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="name@mail.com" type="mail"/>
+			<input id="mail" name="email" required class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="name@mail.com" type="email"/>
 		</label>
 	</div>
 	<label class="flex flex-col gap-2">
 		<span class="text-sm font-semibold text-text-main">Subject</span>
-		<input id="subject" class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="Enquiry / Project Collab" type="text"/>
+		<input id="subject" name="subject" class="w-full h-12 rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm px-4 outline-none" placeholder="Enquiry / Project Collab" type="text"/>
 	</label>
 	<label class="flex flex-col gap-2">
 		<span class="text-sm font-semibold text-text-main">Message</span>
-		<textarea id="message" class="w-full rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm p-4 resize-none outline-none" placeholder="Tell me about your project or opportunity..." rows="5"></textarea>
+		<textarea id="message" name="message" required class="w-full rounded-xl border-border-light bg-slate-50 text-text-main placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm p-4 resize-none outline-none" placeholder="Tell me about your project or opportunity..." rows="5"></textarea>
 	</label>
 	<button class="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl transition-all shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-200/50 flex items-center justify-center gap-2 group" type="submit">
 		<span>Send Message</span>
 		<span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">send</span>
 	</button>
+	<p id="formStatus" class="text-sm text-center hidden" role="status"></p>
 </form>
 </div>
 </div>
@@ -747,4 +792,47 @@ new technologies and improving my skills through personal projects and hands-on 
   });
 </script>
 
+<script>
+  // Intro overlay: lock scroll for 3s, then remove
+  (function () {
+    var el = document.getElementById('intro');
+    if (!el) return;
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(function () {
+      el.remove();
+      document.documentElement.style.overflow = '';
+    }, 3050);
+  })();
+</script>
+<script>
+  // Contact form -> Web3Forms (works on static GitHub Pages)
+  (function () {
+    var form = document.getElementById('dataForm');
+    var status = document.getElementById('formStatus');
+    var KEY = 'YOUR_ACCESS_KEY_HERE'; // from web3forms.com
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type=submit]');
+      var data = Object.fromEntries(new FormData(form));
+      data.access_key = KEY;
+      data.from_name = 'Portfolio Contact';
+      data.subject = data.subject || 'New message from portfolio';
+      btn.disabled = true; btn.style.opacity = '.6';
+      status.className = 'text-sm text-center text-slate-500'; status.textContent = 'Sending...';
+      try {
+        var r = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        var j = await r.json();
+        if (j.success) { form.reset(); status.className = 'text-sm text-center text-green-600'; status.textContent = 'Message sent. Thank you!'; }
+        else throw new Error(j.message);
+      } catch (err) {
+        status.className = 'text-sm text-center text-red-600'; status.textContent = 'Could not send. Please email me directly.';
+      }
+      btn.disabled = false; btn.style.opacity = '';
+    });
+  })();
+</script>
 </body></html>

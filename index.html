@@ -221,26 +221,7 @@ new technologies and improving my skills through personal projects and hands-on 
 </div>
 </div>
 </div>
-<div class="relative lg:h-full min-h-[400px] w-full flex items-center justify-center">
-<div class="relative w-full max-w-md aspect-square">
-<div class="absolute -top-4 -right-4 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
-<div class="absolute -bottom-8 -left-8 w-40 h-40 bg-blue-400/20 rounded-full blur-3xl"></div>
-<div class="relative h-full w-full rounded-[2rem] overflow-hidden border border-white/60 shadow-2xl bg-white ring-1 ring-border-color/60 group">
-<img alt="Professional computer setup" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" src="src/images/SmilesFace.jpg"/>
-<div class="absolute bottom-6 left-6 right-6 p-5 bg-white/90 backdrop-blur-md rounded-2xl border border-white/50 shadow-lg">
-<div class="flex items-center gap-4">
-<div class="p-3 bg-primary/10 rounded-xl text-primary">
-<span class="material-symbols-outlined">code</span>
-</div>
-<div>
-<p class="text-xs text-slate-500 uppercase tracking-wider font-bold mb-0.5">Ajnas</p>
-<p class="text-base font-bold text-text-main">Enthusiastic about exploring new technologie and solving real-world problems.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+
 </div>
 </div>
 </section>
@@ -859,5 +840,107 @@ new technologies and improving my skills through personal projects and hands-on 
     window.addEventListener('load', update);
     update();
   })();
+</script>
+<!-- ===== Animations + physics ===== -->
+<style>
+#hero-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home>:not(#hero-fx){position:relative}
+</style>
+<script>
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var $$ = function(s){ return [].slice.call(document.querySelectorAll(s)); };
+  function fit(c){ var d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,x=c.getContext('2d');
+    c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);return {x:x,w:w,h:h}; }
+  function whenVisible(el,frame){ var on=false,id;
+    function loop(){ frame(); id=requestAnimationFrame(loop); }
+    new IntersectionObserver(function(e){ var v=e[0].isIntersecting; if(v===on)return; on=v; v?loop():cancelAnimationFrame(id); }).observe(el); }
+
+  /* 1. Scroll reveal */
+  var items=$$('#home h1, main h2, #projects .group, section .grid > .group, #education .group, #contact .group, #dataForm');
+  var io=new IntersectionObserver(function(es){ var n=0; es.forEach(function(e){ if(!e.isIntersecting)return; io.unobserve(e.target);
+    var a=e.target.animate([{opacity:0,translate:'0 40px'},{opacity:1,translate:'0 0'}],{duration:700,delay:n++*120,easing:'cubic-bezier(.2,.8,.2,1.2)',fill:'backwards'});
+    e.target.style.opacity=''; }); },{threshold:.1});
+  items.forEach(function(el){ el.style.opacity=0; });
+  setTimeout(function(){ items.forEach(function(el){ io.observe(el); }); }, document.getElementById('intro')?2700:0);
+
+  /* 2. Spring tilt on cards, magnetic buttons (mouse only) */
+  function spring(el,apply,target){ var p=[0,0],v=[0,0],t=[0,0],run=false;
+    function step(){ var moving=false; for(var i=0;i<2;i++){ v[i]=(v[i]+(t[i]-p[i])*.12)*.78; p[i]+=v[i]; if(Math.abs(v[i])+Math.abs(t[i]-p[i])>.01)moving=true; }
+      apply(p); if(moving)requestAnimationFrame(step); else run=false; }
+    function go(){ if(!run){run=true;step();} }
+    el.addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse')return; var r=el.getBoundingClientRect();
+      t=target((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5); go(); });
+    el.addEventListener('pointerleave',function(){ t=[0,0]; go(); }); }
+  $$('#projects .group, section .grid > .group').forEach(function(c){
+    c.style.transitionProperty='box-shadow,border-color';
+    spring(c,function(p){ c.style.transform='perspective(800px) rotateX('+p[1]+'deg) rotateY('+p[0]+'deg)'; },function(x,y){ return [x*10,-y*10]; }); });
+  $$('#home button, #dataForm button').forEach(function(b){
+    spring(b,function(p){ b.style.translate=p[0]+'px '+p[1]+'px'; },function(x,y){ return [x*16,y*12]; }); });
+
+  /* 3. Particle network behind the hero, pushed by the cursor */
+  var hero=document.getElementById('home');
+  if(hero){ var c=document.createElement('canvas'); c.id='hero-fx'; hero.prepend(c);
+    var s,dots,m={x:-999,y:-999};
+    function init(){ s=fit(c); dots=[]; for(var i=0,n=Math.min(70,s.w/14|0);i<n;i++)dots.push({x:Math.random()*s.w,y:Math.random()*s.h,vx:Math.random()-.5,vy:Math.random()-.5}); }
+    init(); addEventListener('resize',init);
+    hero.addEventListener('pointermove',function(e){ var r=c.getBoundingClientRect(); m.x=e.clientX-r.left; m.y=e.clientY-r.top; });
+    hero.addEventListener('pointerleave',function(){ m.x=m.y=-999; });
+    whenVisible(hero,function(){ var x=s.x; x.clearRect(0,0,s.w,s.h); x.fillStyle='rgba(37,99,235,.45)';
+      dots.forEach(function(a,i){ var dx=a.x-m.x,dy=a.y-m.y,d=Math.hypot(dx,dy);
+        if(d<120&&d>0){ a.vx+=dx/d*.3; a.vy+=dy/d*.3; }
+        var sp=Math.hypot(a.vx,a.vy); if(sp>.8){ a.vx*=.95; a.vy*=.95; }
+        a.x=(a.x+a.vx+s.w)%s.w; a.y=(a.y+a.vy+s.h)%s.h;
+        x.beginPath(); x.arc(a.x,a.y,2.2,0,7); x.fill();
+        for(var j=i+1;j<dots.length;j++){ var b=dots[j],q=Math.hypot(a.x-b.x,a.y-b.y);
+          if(q<110){ x.strokeStyle='rgba(37,99,235,'+(.18*(1-q/110))+')'; x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); } } }); }); }
+
+  /* 4. Click anywhere: confetti dots that fall with gravity */
+  addEventListener('click',function(e){ if(e.target.closest('input,textarea,a,button,label'))return;
+    for(var i=0;i<14;i++)(function(){ var d=document.createElement('i'), a=Math.random()*6.283, v=2+Math.random()*4;
+      var x=e.clientX,y=e.clientY,vx=Math.cos(a)*v,vy=Math.sin(a)*v-3,life=50;
+      d.style.cssText='position:fixed;left:0;top:0;width:7px;height:7px;border-radius:50%;background:#2563EB;pointer-events:none;z-index:60';
+      document.body.appendChild(d);
+      (function step(){ vy+=.3; x+=vx; y+=vy; d.style.translate=x+'px '+y+'px'; d.style.opacity=life/50;
+        if(--life)requestAnimationFrame(step); else d.remove(); })(); })(); });
+
+  /* 5. Footer icons hop in one after another */
+  var icons=$$('footer .flex.gap-8 a'), fo=new IntersectionObserver(function(es){ if(!es[0].isIntersecting)return; fo.disconnect();
+    icons.forEach(function(el,i){ el.animate([{translate:'0 -60px',opacity:0},{translate:'0 0',opacity:1,offset:.5},{translate:'0 -18px',offset:.7},{translate:'0 0',offset:.85},{translate:'0 -5px',offset:.93},{translate:'0 0'}],
+      {duration:900,delay:i*120,fill:'backwards'}); }); });
+  if(icons[0])fo.observe(icons[0].parentNode);
+
+  /* 6. Button clicks: squash-and-spring, ripple, bouncing download icon */
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('button,a'); if(!el)return;
+    var link=el.closest('a'), cv=link&&/resume|github\.com|linkedin\.com|wa\.me|whatsapp/i.test(link.getAttribute('href')||'');
+    if(link&&link.dataset.go){ delete link.dataset.go; return; }
+    var t=el.querySelector('button')||el;
+    t.animate([{scale:1},{scale:.88},{scale:1.08},{scale:.97},{scale:1}],{duration:450,easing:'ease-out'});
+    var r=t.getBoundingClientRect(), d=Math.max(r.width,r.height), s=document.createElement('i');
+    s.style.cssText='position:fixed;border-radius:50%;pointer-events:none;z-index:60;background:rgba(96,165,250,.45);width:'+d+'px;height:'+d+'px;left:'+(r.left+r.width/2-d/2)+'px;top:'+(r.top+r.height/2-d/2)+'px';
+    document.body.appendChild(s);
+    s.animate([{scale:0,opacity:1},{scale:1.6,opacity:0}],{duration:500,easing:'ease-out'}).onfinish=function(){ s.remove(); };
+    if(cv){
+      var icon=t.querySelector('.material-symbols-outlined,svg');
+      if(icon) icon.animate([{translate:'0 0'},{translate:'0 8px'},{translate:'0 -6px'},{translate:'0 0'}],{duration:450});
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){ e.preventDefault(); setTimeout(function(){ link.dataset.go=1; link.click(); },450); }
+    } });
+
+  /* 7. Mouse pointer: springy ring that trails the cursor */
+  if(matchMedia('(pointer: fine)').matches){
+    var ring=document.createElement('i');
+    ring.style.cssText='position:fixed;left:-17px;top:-17px;width:34px;height:34px;box-sizing:border-box;border:2px solid #2563EB;border-radius:50%;pointer-events:none;z-index:10000;opacity:0;transition:scale .2s,background-color .2s,opacity .2s';
+    document.body.appendChild(ring);
+    var mx=0,my=0,x=0,y=0,vx=0,vy=0;
+    addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse')return; mx=e.clientX; my=e.clientY;
+      if(ring.style.opacity==='0'){ x=mx; y=my; ring.style.opacity=1; }
+      var on=e.target.closest('a,button,input,textarea');
+      ring.style.scale=on?1.6:1; ring.style.backgroundColor=on?'rgba(37,99,235,.15)':'transparent'; });
+    document.documentElement.addEventListener('pointerleave',function(){ ring.style.opacity=0; });
+    (function follow(){ vx=(vx+(mx-x)*.18)*.65; vy=(vy+(my-y)*.18)*.65; x+=vx; y+=vy;
+      ring.style.translate=x+'px '+y+'px'; requestAnimationFrame(follow); })();
+  }
+})();
 </script>
 </body></html>
